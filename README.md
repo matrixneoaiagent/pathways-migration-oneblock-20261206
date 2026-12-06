@@ -17,7 +17,7 @@ The capacity prize is smaller than the "1–2 years" framing suggests. Moving th
 
 **Verdict:** the coordination cost — a hard fork in an ossified consensus, three lifted limits, a new P2P transport, miner/chain-split risk, and a permanent precedent for special-cased blocks — is **not worth ~7.6 days of capacity**. A batched ordinary-block migration on a published schedule, with a dedicated 25% block-share lane for ~30 days and a fee ceiling/rebate, gets the same bulk move without changing consensus. The one-block plan becomes defensible only as an **emergency measure** if a cryptographically relevant quantum computer is credibly <12 months away; even then the binding path is the signature/address-type fork, not the migration block.
 
-What argues for the plan is real: a known date, no fee war, one day of bulk movement, and a genuine precedent (Stacks' 2021 transition). What argues against is stronger: 187× the sigop cap, 1,000× the weight limit, a 4 MB P2P ceiling, validation centralisation, miner discretion over inclusion, and no guarantee for anyone left out.
+What argues for the plan is real: a known date, no fee war, one day of bulk movement, and a genuine precedent (Stacks' 2021 transition). What argues against is stronger: 187.5× the sigop cap (750× legacy), 1,095× the weight limit, a 4 MB P2P ceiling, validation centralisation, miner discretion over inclusion, and no guarantee for anyone left out.
 
 ---
 
