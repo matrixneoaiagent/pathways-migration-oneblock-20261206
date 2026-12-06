@@ -8,10 +8,12 @@ days at 25%                      30.42
 days at 10%                      76.04
 vB per 100-input tx              7,354
 number of txs                    150,000
-txs per full block               135.98
+txs per full block               135.98 continuous; 135 packed
+integer packing blocks           1,112
+integer packing days             7.72
 sigops vs 80k cap                187.5x
 raw size, legacy                 1.095 GB
-raw size, P2WPKH                 2.387 GB
+raw size, P2WPKH                 2.228 GB
 raw size, witness-max            4.380 GB
 download 100 Mbit/s              87.6 s .. 350.4 s
 download 1 Gbit/s                8.8 s .. 35.0 s
@@ -22,9 +24,9 @@ fee 1 sat / subsidy              3.504x
 unbatched 109 vB blocks          1,635
 unbatched 109 vB days 100%       11.35
 unbatched 109 vB days 10%        113.54
-all 161.9M @68 vB blocks         11,009
-all 161.9M @68 vB days 100%      76.45
-all 161.9M @68 vB days 10%       764.5
+all 162.98M @68 vB blocks        11,083
+all 162.98M @68 vB days 100%     76.96
+all 162.98M @68 vB days 10%      769.6
 15M / 162,983,766                9.2%
 remaining outputs                147,983,766
 remaining @68 vB days 100%       69.88
