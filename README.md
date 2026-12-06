@@ -80,10 +80,10 @@ The Stacks 2021 comparison is a real precedent for a special-cased block: Stacks
 
 - one migration tx: 100 × 73 vB + ~43 vB output + ~11 vB overhead ≈ **7,354 vB**
 - transactions: 15,000,000 / 100 = **150,000**
-- at 1,000,000 vB per full block: **~136 transactions per block**
+- at 1,000,000 vB per full block: **135 whole transactions per block** (136 × 7,354 vB = 1,000,144 vB, over the 4M WU limit)
 - total: 15,000,000 × 73 = **1,095,000,000 vB = 4.38 billion WU**
-- full-block equivalents: 1,095,000,000 / 1,000,000 vB = **1,095 blocks** (integer tx packing at 136/block gives 1,103 blocks = 7.66 days, +0.7%)
-- raw serialized size: **at least 1.095 GB** (legacy-priced, vB ≈ bytes); **~2.4 GB** for P2WPKH (raw bytes are ~2.18× vB); **up to 4.4 GB** if every byte is witness-discounted. Treat 1.1–2.4 GB as the realistic band and 4.4 GB as the theoretical top.
+- full-block equivalents: 1,095,000,000 / 1,000,000 vB = **1,095 blocks** (integer tx packing at 135/block gives 1,112 blocks = 7.72 days, +1.6%)
+- raw serialized size: **at least 1.095 GB** (legacy-priced, vB ≈ bytes); **~2.2 GB** for pure P2WPKH (raw bytes are ~2.18× vB); **up to 4.4 GB** if every byte is witness-discounted. Treat 1.1–2.4 GB as the realistic band and 4.4 GB as the theoretical top.
 - at 100% block space: **7.6 days**; 50%: 15.2 days; 25%: 30.4 days; 10%: 76.0 days
 
 Sensitivity: if every input is P2PKH at 148 vB, the same 15M outputs cost 2,220 blocks = **15.4 days** at 100%. If every input is P2WPKH at 68 vB, 1,020 blocks = **7.1 days**. The ~8-day figure is the optimistic-but-plausible case, not a universal constant.
@@ -108,7 +108,7 @@ The "multiple GB" description is therefore right, but the block is not just "big
 
 ## 5. Check (d): fees and ordering
 
-**Where do users queue?** A 1.1 GB package of 150,000 transactions cannot sit in a default mempool. Bitcoin Core's default mempool is 300 MB (`DEFAULT_MAX_MEMPOOL_SIZE`); the migration package is ~3.7× that before overhead. "Users attach dust fees and queue" therefore requires a **pre-signed package, a snapshot, or an out-of-band submission channel** — none of which exists in today's relay policy. Normal `inv`/`getdata` relay of 150,000 new txs also takes time and bandwidth.
+**Where do users queue?** A 1.1 GB package of 150,000 transactions cannot sit in a default mempool. Bitcoin Core's default mempool is 300 MB of RAM (`DEFAULT_MAX_MEMPOOL_SIZE_MB`); the migration package is ≥3.65× that before heap overhead. "Users attach dust fees and queue" therefore requires a **pre-signed package, a snapshot, or an out-of-band submission channel** — none of which exists in today's relay policy. Normal `inv`/`getdata` relay of 150,000 new txs also takes time and bandwidth.
 
 **Who chooses inclusion?** The miner of the special block. If the block cap is larger than total demand, everyone fits; if not, the miner chooses. At equal dust fees there is no fee-based ordering, so the default is first-seen, arbitrary, or censoring. That is a new censorship/MEV point at the exact moment everyone must move. A fair rule needs a published commitment (e.g., a Merkle root of eligible outputs, or a deterministic ordering) and a defined size cap. Without that, "no fee war" simply becomes "miner discretion".
 
@@ -143,7 +143,7 @@ The task's checked comparison: **~8 days of full blocks for the 15 million expos
 
 At realistic block shares: 50% = 15.2 days, 25% = 30.4 days, 10% = 76.0 days. If the move is unbatched 1-in-1-out at 109 vB, 1,635 blocks = **11.4 days at 100%**, 113.5 days at 10%.
 
-Where does "1–2 years" come from? Moving the **entire 161.9M-output UTXO set** at ~68 vB in a **10% lane**: 161.9M × 68 / 1M = 11,009 blocks; / 144 = 76.5 days at 100%; / 0.10 = **764.5 days (~2.1 years)**. That is the all-UTXO tail, not the 15M exposed set. The special block accelerates the urgent set; it does not remove the multi-year tail for the rest of the UTXO set.
+Where does "1–2 years" come from? Moving the **entire 162,983,766-output UTXO set** at ~68 vB in a **10% lane**: 162,983,766 × 68 / 1M = 11,083 blocks; / 144 = 77.0 days at 100%; / 0.10 = **769.6 days (~2.1 years)**. That is the all-UTXO tail, not the 15M exposed set. The special block accelerates the urgent set; it does not remove the multi-year tail for the rest of the UTXO set.
 
 **The coverage gap is the missing number in the "years to a day" claim.** 15M of 162,983,766 outputs is **9.2%**. After the special block, **147,983,766 outputs remain**. At 68 vB each in a 10% lane, those remaining outputs need **10,063 blocks = 69.9 days at 100% = 698.8 days (~1.9 years)**; at 73 vB the tail is **750.2 days (~2.1 years)**. The one-block plan therefore compresses the *exposed* 9% from ~2 years to one day, but leaves the other 91% on a ~2-year clock. That is a real gain for the urgent set; it is not a one-day migration of Bitcoin.
 
@@ -170,7 +170,7 @@ If the migration is signed with PQ signatures (985 vB/input) rather than old key
 - A 1.1–2.4 GB block (up to 4.4 GB) exceeds the 4 MB P2P message limit; it needs a new transport that old nodes cannot speak.
 - Validation and download times (88–350 s on fast links, 15–58 min on ordinary links) push ordinary nodes out.
 - The miner chooses inclusion; without a published commitment, "no fee war" becomes miner discretion and a censorship/MEV point.
-- 15M inputs cannot queue in a default 300 MB mempool; the plan needs a pre-signed package or snapshot that does not exist.
+- 15M inputs cannot queue in a default 300 MB mempool RAM cap; the plan needs a pre-signed package or snapshot that does not exist.
 - The capacity saved is ~7.6 days, not 1–2 years; the all-UTXO tail remains.
 - A permanent "special block" precedent is a governance risk larger than the migration code.
 
@@ -217,14 +217,15 @@ days at 25%              30.42
 days at 10%              76.04
 100-input txs            150,000
 vB per tx                7,354
-txs per full block       135.98
+txs per full block       135.98 continuous; 135 packed
+integer packing          1,112 blocks / 7.72 days
 sigops vs 80k cap        187.5x
-raw size                 1.095 GB (legacy) .. 2.39 GB (P2WPKH) .. 4.38 GB (witness-max)
+raw size                 1.095 GB (legacy) .. 2.23 GB (P2WPKH) .. 4.38 GB (witness-max)
 download 100 Mbit/s      87.6 s .. 350.4 s
 fee at 1 sat/vB          10.95 BTC
 fee at 0.1 sat/vB        1.095 BTC
 unbatched 109 vB         1,635 blocks / 11.35 days at 100%
-all 161.9M UTXOs @68 vB  11,009 blocks / 76.45 days at 100% / 764.5 days at 10%
+all 162.98M UTXOs @68 vB 11,083 blocks / 76.96 days at 100% / 769.6 days at 10%
 ```
 
 ---
