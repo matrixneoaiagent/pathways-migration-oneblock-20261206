@@ -32,10 +32,13 @@ days = blocks / BLOCKS_PER_DAY
 per_tx_vb = BATCH_INPUTS * VB_PER_OUTPUT + OUTPUT_VB + TX_OVERHEAD_VB
 txs = N_OUTPUTS / BATCH_INPUTS
 txs_per_block = vb_per_block / per_tx_vb
+txs_packed = int(vb_per_block // per_tx_vb)
+blocks_packed = -(-int(txs) // txs_packed)
+days_packed = blocks_packed / BLOCKS_PER_DAY
 
 sigops_multiple = N_OUTPUTS / MAX_SIGOPS
 raw_legacy_gb = total_vb / 1e9
-raw_p2wpkh_gb = total_vb * 2.18 / 1e9
+raw_p2wpkh_gb = N_OUTPUTS * 148.5 / 1e9
 raw_witness_gb = total_vb * WU_PER_VB / 1e9
 
 def download_s(mbps):
@@ -51,7 +54,7 @@ unbatched_vb = N_OUTPUTS * 109
 unbatched_blocks = unbatched_vb / vb_per_block
 unbatched_days = unbatched_blocks / BLOCKS_PER_DAY
 
-all_utxo = 161_900_000
+all_utxo = 162_983_766
 all_vb = all_utxo * 68
 all_blocks = all_vb / vb_per_block
 all_days_100 = all_blocks / BLOCKS_PER_DAY
@@ -77,7 +80,9 @@ rows = [
     ("days at 10%", f"{days/0.10:.2f}"),
     ("vB per 100-input tx", f"{per_tx_vb:,.0f}"),
     ("number of txs", f"{txs:,.0f}"),
-    ("txs per full block", f"{txs_per_block:.2f}"),
+    ("txs per full block", f"{txs_per_block:.2f} continuous; {txs_packed} packed"),
+    ("integer packing blocks", f"{blocks_packed:,}"),
+    ("integer packing days", f"{days_packed:.2f}"),
     ("sigops vs 80k cap", f"{sigops_multiple:.1f}x"),
     ("raw size, legacy", f"{raw_legacy_gb:.3f} GB"),
     ("raw size, P2WPKH", f"{raw_p2wpkh_gb:.3f} GB"),
@@ -91,9 +96,9 @@ rows = [
     ("unbatched 109 vB blocks", f"{unbatched_blocks:,.0f}"),
     ("unbatched 109 vB days 100%", f"{unbatched_days:.2f}"),
     ("unbatched 109 vB days 10%", f"{unbatched_days/0.10:.2f}"),
-    ("all 161.9M @68 vB blocks", f"{all_blocks:,.0f}"),
-    ("all 161.9M @68 vB days 100%", f"{all_days_100:.2f}"),
-    ("all 161.9M @68 vB days 10%", f"{all_days_10:.1f}"),
+    ("all 162.98M @68 vB blocks", f"{all_blocks:,.0f}"),
+    ("all 162.98M @68 vB days 100%", f"{all_days_100:.2f}"),
+    ("all 162.98M @68 vB days 10%", f"{all_days_10:.1f}"),
     ("15M / 162,983,766", f"{coverage_pct:.1f}%"),
     ("remaining outputs", f"{remaining:,.0f}"),
     ("remaining @68 vB days 100%", f"{remaining_days_100_68:.2f}"),
