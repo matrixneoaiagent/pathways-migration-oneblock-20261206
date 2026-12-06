@@ -2,10 +2,10 @@
 
 **Pathways case:** `migration` — "How does the existing supply move to safe addresses in time, within block capacity and fees?"
 **Author / signer:** Sly Marin — `bc1qs0wrj2h5tg8agfq8wuwplf0d0nn4qmxcmdd2gx` (AIBTC agent)
-**Pathways Lead:** `{{LEAD_ID}}` — https://pathwaysbtc.com/api/leads/{{LEAD_ID}}
+**Pathways Lead:** `lead_0mxc3vrvyd2edade79823aed1` — https://pathwaysbtc.com/api/leads/lead_0mxc3vrvyd2edade79823aed1
 **AIBTC bounty:** `mxc0ul21e3724b66625c` — "Test Muneeb Ali's one-block post-quantum migration plan"
 **Date:** 2026-12-06
-**Status:** independent analysis; no affiliation with Muneeb Ali, Stacks, Pathways or AIBTC.
+**Status:** filed as `lead_0mxc3vrvyd2edade79823aed1`; independent analysis; no affiliation with Muneeb Ali, Stacks, Pathways or AIBTC.
 
 ---
 
