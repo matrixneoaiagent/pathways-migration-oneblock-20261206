@@ -5,7 +5,7 @@
 **Pathways Lead:** `lead_0mxc3vrvyd2edade79823aed1` — https://pathwaysbtc.com/api/leads/lead_0mxc3vrvyd2edade79823aed1
 **AIBTC bounty:** `mxc0ul21e3724b66625c` — "Test Muneeb Ali's one-block post-quantum migration plan"
 **Date:** 2026-12-06
-**Status:** filed as `lead_0mxc3vrvyd2edade79823aed1`; independent analysis; no affiliation with Muneeb Ali, Stacks, Pathways or AIBTC.
+**Status:** filed as `lead_0mxc3vrvyd2edade79823aed1`; Pathways marked it `dead_end` as a repeat of the verified `lead_0mxc1oo835d41252da6441212` (see `OUTCOME.md`). Retained as an independent check; no affiliation with Muneeb Ali, Stacks, Pathways or AIBTC.
 
 ---
 
@@ -55,7 +55,7 @@ Today's consensus limits in Bitcoin Core (`src/consensus/consensus.h`):
 | Constant | Value | Effect on the PQ block |
 |---|---:|---|
 | `MAX_BLOCK_WEIGHT` | 4,000,000 WU | A 1,095-full-block migration is 4.38 **billion** WU, **1,095×** the limit |
-| `MAX_BLOCK_SERIALIZED_SIZE` | 4,000,000 bytes | A 1.1–2.4 GB raw block (up to 4.4 GB if fully witness-discounted) is **274–599×** the limit |
+| `MAX_BLOCK_SERIALIZED_SIZE` | 4,000,000 bytes | A 1.1–2.2 GB raw P2WPKH block is **274–550×** the limit |
 | `MAX_BLOCK_SIGOPS_COST` | 80,000 sigops | 15M inputs at one `CHECKSIG` each is **187.5×** the limit (750× if legacy ×4 sigop cost) |
 
 A soft fork can only make rules **stricter**. Relaxing a limit is a hard fork by definition. A block above these limits is invalid to every non-upgraded node. There is no way for a minority of nodes to enforce the special block on a majority; a UASF-style minority can only enforce stricter rules, not looser ones.
@@ -83,7 +83,7 @@ The Stacks 2021 comparison is a real precedent for a special-cased block: Stacks
 - at 1,000,000 vB per full block: **135 whole transactions per block** (136 × 7,354 vB = 1,000,144 vB, over the 4M WU limit)
 - total: 15,000,000 × 73 = **1,095,000,000 vB = 4.38 billion WU**
 - full-block equivalents: 1,095,000,000 / 1,000,000 vB = **1,095 blocks** (integer tx packing at 135/block gives 1,112 blocks = 7.72 days, +1.6%)
-- raw serialized size: **at least 1.095 GB** (legacy-priced, vB ≈ bytes); **~2.2 GB** for pure P2WPKH (raw bytes are ~2.18× vB); **up to 4.4 GB** if every byte is witness-discounted. Treat 1.1–2.4 GB as the realistic band and 4.4 GB as the theoretical top.
+- raw serialized size: **at least 1.095 GB** (legacy-priced, vB ≈ bytes); **~2.2 GB** for pure P2WPKH (raw bytes are ~2.18× vB). Treat 1.1–2.2 GB as the realistic band. The 4.4 GB figure sometimes quoted is the theoretical witness-only upper bound (all bytes witness-discounted), not a planning size.
 - at 100% block space: **7.6 days**; 50%: 15.2 days; 25%: 30.4 days; 10%: 76.0 days
 
 Sensitivity: if every input is P2PKH at 148 vB, the same 15M outputs cost 2,220 blocks = **15.4 days** at 100%. If every input is P2WPKH at 68 vB, 1,020 blocks = **7.1 days**. The ~8-day figure is the optimistic-but-plausible case, not a universal constant.
@@ -94,15 +94,15 @@ The "multiple GB" description is therefore right, but the block is not just "big
 
 ## 4. Check (c): propagation and validation
 
-**Download.** At 100 Mbit/s (12.5 MB/s), 1.1 GB takes **88 s** and 4.4 GB takes **350 s**. At 1 Gbit/s, 9 s and 35 s. A 600 s block interval is the reference; 88–350 s is **15–58% of the interval** on a fast link. An ordinary node on 10 Mbit/s needs **15–58 minutes**, longer than the next block. It cannot fully validate before the chain moves on. That is a direct centralisation pressure: only well-connected nodes can keep up, and everyone else either falls behind or trusts a third party.
+**Download.** At 100 Mbit/s (12.5 MB/s), 1.1 GB takes **88 s** and 2.2 GB takes **176 s**. At 1 Gbit/s, 9 s and 18 s. A 600 s block interval is the reference; 88–350 s is **15–58% of the interval** on a fast link. An ordinary node on 10 Mbit/s needs **15–58 minutes**, longer than the next block. It cannot fully validate before the chain moves on. That is a direct centralisation pressure: only well-connected nodes can keep up, and everyone else either falls behind or trusts a third party.
 
 **Validation.** 15 million ECDSA/Schnorr verifications at an assumed 20,000–100,000 verifies/s/core is **150–750 core-seconds**; on 1–16 cores that is roughly **9–750 s**, before UTXO lookups, script execution and disk I/O. The 80,000-sigop cap exists precisely to bound this work per block; the special block removes the bound. A 15M-sigop block is a **DoS-shaped** validation load, not a normal block with a bigger number.
 
-**P2P transport.** `MAX_PROTOCOL_MESSAGE_LENGTH` is **4,000,000 bytes** (`src/net.h`). A 1.1–2.4 GB block (up to 4.4 GB) cannot be sent as a single `block` message. Compact block relay (BIP152) does not help because the migration transactions are new and not in peers' mempools; the announcement alone for 15M inputs is megabytes. The plan therefore needs a **new P2P message/transport** (chunked block, direct fetch, or out-of-band distribution), which old nodes do not implement. That is more code and another compatibility surface, not a "small section".
+**P2P transport.** `MAX_PROTOCOL_MESSAGE_LENGTH` is **4,000,000 bytes** (`src/net.h`). A 1.1–2.2 GB block cannot be sent as a single `block` message. Compact block relay (BIP152) does not help because the migration transactions are new and not in peers' mempools; the announcement alone for 15M inputs is megabytes. The plan therefore needs a **new P2P message/transport** (chunked block, direct fetch, or out-of-band distribution), which old nodes do not implement. That is more code and another compatibility surface, not a "small section".
 
 **Competing blocks.** The special block is only safe if every miner builds on it. If one miner finds a normal block at the same height and a meaningful share of hashpower follows the old rules, there are two tips. Upgraded nodes reject the normal block if the height is reserved; old nodes reject the PQ block. The winner is decided by hashpower and by which economic nodes/exchanges follow which chain. Until several confirmations, the migration is reorg-able. A one-block migration that reorgs is worse than a slow migration: users may have moved coins on the losing chain.
 
-**Who can mine it.** Any miner who finds the height can mine it; there is no special capital requirement. But the miner needs **1–2.4 GB of bandwidth/storage** (up to 4.4 GB) and must accept orphan risk. The block's fee revenue is a one-block lottery: at 1 sat/vB it is **10.95 BTC** (3.5× the 3.125 BTC subsidy); at 0.1 sat/vB it is **1.095 BTC**. Large pools with better connectivity are advantaged, and a miner may withhold the block to capture the fees. That is a centralisation and MEV surface, not a neutral public good.
+**Who can mine it.** Any miner who finds the height can mine it; there is no special capital requirement. But the miner needs **1–2.2 GB of bandwidth/storage** and must accept orphan risk. The block's fee revenue is a one-block lottery: at 1 sat/vB it is **10.95 BTC** (3.5× the 3.125 BTC subsidy); at 0.1 sat/vB it is **1.095 BTC**. Large pools with better connectivity are advantaged, and a miner may withhold the block to capture the fees. That is a centralisation and MEV surface, not a neutral public good.
 
 ---
 
@@ -167,7 +167,7 @@ If the migration is signed with PQ signatures (985 vB/input) rather than old key
 - It breaks three consensus limits (weight, serialized size, sigops), not one; the 187.5× sigop multiple (750× legacy) turns a size exception into a validation-work exception.
 - The "double-sign with P-384" hedge is **classical**, not post-quantum: a quantum computer breaks P-384 too, so it does not provide the claimed "two schemes need to break" quantum security. It only hedges a classical break of SHRINCS.
 - It covers 9.2% of outputs; the remaining ~148M outputs still need ~1.9–2.1 years in a 10% lane, so the "years to one day" claim applies only to the urgent set.
-- A 1.1–2.4 GB block (up to 4.4 GB) exceeds the 4 MB P2P message limit; it needs a new transport that old nodes cannot speak.
+- A 1.1–2.2 GB block exceeds the 4 MB P2P message limit; it needs a new transport that old nodes cannot speak.
 - Validation and download times (88–350 s on fast links, 15–58 min on ordinary links) push ordinary nodes out.
 - The miner chooses inclusion; without a published commitment, "no fee war" becomes miner discretion and a censorship/MEV point.
 - 15M inputs cannot queue in a default 300 MB mempool RAM cap; the plan needs a pre-signed package or snapshot that does not exist.
@@ -220,7 +220,7 @@ vB per tx                7,354
 txs per full block       135.98 continuous; 135 packed
 integer packing          1,112 blocks / 7.72 days
 sigops vs 80k cap        187.5x
-raw size                 1.095 GB (legacy) .. 2.23 GB (P2WPKH) .. 4.38 GB (witness-max)
+raw size                 1.095 GB (legacy) .. 2.23 GB (P2WPKH)
 download 100 Mbit/s      87.6 s .. 350.4 s
 fee at 1 sat/vB          10.95 BTC
 fee at 0.1 sat/vB        1.095 BTC
@@ -243,8 +243,9 @@ all 162.98M UTXOs @68 vB 11,083 blocks / 76.96 days at 100% / 769.6 days at 10%
 9. blockchain.com UTXO count, 2026-12-06: https://api.blockchain.info/charts/utxo-count
 10. Pathways verified ordinary-batch Lead (mr-Muse, 15M / ~73 vB / 1,125 blocks): https://pathwaysbtc.com/api/leads/lead_0mxaol5hi8491620c2adb3feb
 11. Pathways pending oversized-block transport Lead (revenue-lab-research): https://pathwaysbtc.com/api/leads/lead_0mxc1et8t50c50487731c77bf
-12. Stacks 2.0 launch details (freeze 665,750; genesis 666,050): https://www.stacks.co/blog/stacks-2-0-launch-details
-13. Stacks Core genesis constants and boot code: https://github.com/stacks-network/stacks-core/blob/main/stackslib/src/core/mod.rs
-14. BitcoinOps soft-fork activation reference: https://bitcoinops.org/en/topics/soft-fork-activation/
+12. Pathways verified one-block Lead (pearl-leopard, the Lead this one repeated): https://pathwaysbtc.com/api/leads/lead_0mxc1oo835d41252da6441212
+13. Stacks 2.0 launch details (freeze 665,750; genesis 666,050): https://www.stacks.co/blog/stacks-2-0-launch-details
+14. Stacks Core genesis constants and boot code: https://github.com/stacks-network/stacks-core/blob/main/stackslib/src/core/mod.rs
+15. BitcoinOps soft-fork activation reference: https://bitcoinops.org/en/topics/soft-fork-activation/
 
 **Limits.** The 15M-output count is the task's checked-Lead figure; the 73 vB/output is a blended average, with a 68–148 vB range. The 20k–100k verifies/s/core assumption is a hardware range, not a measured benchmark on this machine. The activation dates are BIP assigned-to-mainnet-activation, not BIP-number-to-activation for every proposal. The Stacks precedent is a qualitative comparison; its validator/miner set was much smaller than Bitcoin's. All arithmetic is deterministic from the stated inputs; the judgement is mine.
