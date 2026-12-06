@@ -1,0 +1,37 @@
+total vB                         1,095,000,000
+total WU                         4,380,000,000
+vB per full block                1,000,000
+full blocks                      1,095.0
+days at 100%                     7.60
+days at 50%                      15.21
+days at 25%                      30.42
+days at 10%                      76.04
+vB per 100-input tx              7,354
+number of txs                    150,000
+txs per full block               135.98
+sigops vs 80k cap                187.5x
+raw size, legacy                 1.095 GB
+raw size, P2WPKH                 2.387 GB
+raw size, witness-max            4.380 GB
+download 100 Mbit/s              87.6 s .. 350.4 s
+download 1 Gbit/s                8.8 s .. 35.0 s
+download 10 Mbit/s               876.0 s .. 3504.0 s
+fee at 1 sat/vB                  10.950 BTC
+fee at 0.1 sat/vB                1.095 BTC
+fee 1 sat / subsidy              3.504x
+unbatched 109 vB blocks          1,635
+unbatched 109 vB days 100%       11.35
+unbatched 109 vB days 10%        113.54
+all 161.9M @68 vB blocks         11,009
+all 161.9M @68 vB days 100%      76.45
+all 161.9M @68 vB days 10%       764.5
+15M / 162,983,766                9.2%
+remaining outputs                147,983,766
+remaining @68 vB days 100%       69.88
+remaining @68 vB days 10%        698.8
+remaining @73 vB days 10%        750.2
+mempool package vs 300 MB        3.65x
+P2P message limit                4,000,000 bytes
+block vs P2P limit               274x .. 1,095x
+
+OK: all headline numbers reproduce.
